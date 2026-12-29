@@ -31,7 +31,7 @@ Traefik is the single required service in this setup. You need to either follow 
 
 3. Tailor the configurations and docker-compose files to your needs.
 4. Start your services separately with the command `docker compose up -d` or, use either `./homeserver.sh` or `./homeserver.ps1` (not really well maintained).
-    > :warning: Some applications may setup their startup configuration as *root*. It might be required to manually set ownership of these files to your user after the first service start in the config dir (default */var/docker/applicationName*).
+    > :warning: Some applications may setup their startup configuration as *root*. It might be required to manually set ownership of these files to your user after the first service start in the config dir (default */var/docker/services/applicationName*).
 5. With the default configuration, the server is now running on https://homeserver.internal. Each service runs on `containerName.homeserver.internal`.
 
 
@@ -39,7 +39,7 @@ Traefik is the single required service in this setup. You need to either follow 
 
 ### ArchiSteamFarm (ASF)
 
-To be able to actually connect to ASF-ui, we need to configure ASF's IPC not to listen only on localhost. In addition to the pre-configured `docker-compose.yml`, create a file named `IPC.config` with the following content (taken from the [official ASF wiki](https://github.com/JustArchiNET/ArchiSteamFarm/wiki/IPC#custom-configuratio)) and put in in your ASF config dir (/var/docker/archisteamfarm/config):
+To be able to actually connect to ASF-ui, we need to configure ASF's IPC not to listen only on localhost. In addition to the pre-configured `docker-compose.yml`, create a file named `IPC.config` with the following content (taken from the [official ASF wiki](https://github.com/JustArchiNET/ArchiSteamFarm/wiki/IPC#custom-configuratio)) and put in in your ASF config dir (/var/docker/services/archisteamfarm/config):
 
 ```json
 {
@@ -97,6 +97,6 @@ When setting up a Docker host, you have to link to the docker proxy container.
 
 ## Troubleshooting
 
-- Permission denied error on config files (local or `/var/docker`) 
+- Permission denied error on config files (local or `/var/docker/services`) 
 
     :arrow_forward: Check if your user has write permissions.

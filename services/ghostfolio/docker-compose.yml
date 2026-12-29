@@ -1,0 +1,36 @@
+name: ghostfolio
+services:
+  ghostfolio:
+    image: docker.io/ghostfolio/ghostfolio:3.110.1
+    container_name: ghostfolio
+    restart: unless-stopped
+    networks:
+      - traefik_proxy
+      - postgres
+      - redis
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - .env
+    labels:
+      traefik.enable: true
+      traefik.http.routers.ghostfolio.tls: true
+      traefik.http.routers.ghostfolio.entrypoints: websecure
+      traefik.http.services.ghostfolio.loadbalancer.server.port: 3333
+      homepage.group: Finances & Wealth Management
+      homepage.name: Ghostfolio
+      homepage.icon: ghostfolio.svg
+      homepage.href: https://${GHOSTFOLIO_URL}
+      homepage.description: Open source wealth management software
+      homepage.showStats: false
+
+networks:
+  traefik_proxy:
+    external: true
+  postgres:
+    external: true
+  redis:
+    external: true

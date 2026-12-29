@@ -1,0 +1,30 @@
+services:
+  2fauth:
+    image: 2fauth/2fauth:9.1.0
+    container_name: 2fauth
+    user: 1000:1000
+    restart: unless-stopped
+    volumes:
+      - /var/docker/services/2fauth:/2fauth
+    networks:
+      - traefik_proxy
+    environment:
+      APP_NAME: 2FAuth
+      APP_URL: https://${FAUTH_URL}
+      WEBAUTHN_ID: ${FAUTH_URL}
+    labels:
+      traefik.enable: true
+      traefik.http.services.2fauth.loadbalancer.server.port: 8000
+      traefik.http.routers.2fauth.entrypoints: websecure
+      traefik.http.routers.2fauth.tls: true
+      traefik.http.routers.2fauth.rule: Host(`${FAUTH_URL}`)
+      homepage.group: Account Management
+      homepage.name: 2FAuth
+      homepage.icon: 2fauth.svg
+      homepage.href: https://${FAUTH_URL}
+      homepage.description: Two-Factor Authentication account manager
+      homepage.showStats: false
+
+networks:
+  traefik_proxy:
+    external: true

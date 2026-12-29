@@ -1,0 +1,39 @@
+services:
+  postgres-19:
+    image: postgres:19.0
+    container_name: postgres-19
+    restart: unless-stopped
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - FOWNER
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    shm_size: 128mb # set shared memory limit
+    networks:
+      - postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    secrets:
+      - postgres_password
+
+secrets:
+  postgres_password:
+    file: ${POSTGRES_SECRET_FILE}
+
+volumes:
+  postgres_data:
+
+networks:
+  postgres:
+    name: postgres
+    internal: true
+    driver: bridge

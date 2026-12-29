@@ -1,0 +1,33 @@
+services:
+  reactive-resume:
+    image: ghcr.io/reactive-resume/reactive-resume:v6.1.4
+    restart: unless-stopped
+    container_name: reactive-resume
+    env_file: .env
+    environment:
+      APP_URL: https://${RESUME_URL}
+      USER_ID: 1000
+      GROUP_ID: 1000
+    volumes:
+      - ${RESUME_DATA}:/app/data
+    networks:
+     - traefik_proxy
+     - postgres
+    labels:
+      traefik.enable: true
+      traefik.http.services.reactive-resume.loadbalancer.server.port: 3000
+      traefik.http.routers.reactive-resume.entrypoints: websecure
+      traefik.http.routers.reactive-resume.tls: true
+      traefik.http.routers.reactive-resume.rule: Host(`${RESUME_URL}`)
+      homepage.group: Tools
+      homepage.name: Reactive Resume
+      homepage.icon: reactive-resume.svg
+      homepage.href: https://${RESUME_URL}
+      homepage.description: A self-hosted resume builder.
+      homepage.showStats: false
+
+networks:
+  traefik_proxy:
+    external: true
+  postgres:
+    external: true
