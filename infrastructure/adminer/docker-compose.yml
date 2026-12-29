@@ -1,0 +1,33 @@
+services:
+  adminer:
+    image: adminer:6.3.2
+    container_name: adminer
+    restart: unless-stopped
+    user: 1000:1000
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - postgres
+      - mariadb
+      - traefik_proxy
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+    labels:
+      traefik.enable: true
+      traefik.http.services.adminer.loadbalancer.server.port: 8080
+      traefik.http.routers.adminer.entrypoints: websecure
+      traefik.http.routers.adminer.tls: true
+      homepage.group: Tools
+      homepage.name: Adminer
+      homepage.icon: adminer.svg
+      homepage.href: https://adminer.homeserver.internal
+      homepage.description: Database management tool.
+      homepage.showStats: false
+
+networks:
+  traefik_proxy:
+    external: true
+  postgres:
+    external: true
+  mariadb:
+    external: true

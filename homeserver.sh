@@ -1,5 +1,4 @@
 #!/bin/bash
-#  Tip: Use an alias pointing to this script.
 
 # --- Colors ---
 RED='\033[0;31m'
@@ -7,6 +6,8 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
+
+SERVICES_DIR="./services"
 
 show_help() {
 printf "${BLUE}============================================================${NC}\n"
@@ -22,7 +23,7 @@ printf "  ${YELLOW}./homeserver start <dir>${NC}      → Start a single stack\n
 }
 
 find_compose_dirs() {
-  find . -mindepth 2 -maxdepth 2 -name "docker-compose.yml" -exec dirname {} \; | sort -u
+  find "$SERVICES_DIR" -mindepth 2 -maxdepth 2 -name "docker-compose.yml" -exec dirname {} \; | sort -u
 }
 
 is_stack_running() {
@@ -41,6 +42,13 @@ stop_stack() {
   local dir="$1"
   local compose_file="$dir/docker-compose.yml"
   echo -e "${RED}Stopping stack in $dir...${NC}"
+  docker compose -f "$compose_file" stop
+}
+
+remove_stack() {
+  local dir="$1"
+  local compose_file="$dir/docker-compose.yml"
+  echo -e "${RED}Removing stack in $dir...${NC}"
   docker compose -f "$compose_file" down
 }
 
@@ -89,7 +97,7 @@ case "$COMMAND" in
     ;;
   stop)
     if [[ -n "$OPTION" ]]; then
-      stop_stack "$OPTION"
+      stop_stack "$SERVICES_DIR/$OPTION"
     else
       for dir in $(find_compose_dirs); do
         stop_stack "$dir"
@@ -97,9 +105,19 @@ case "$COMMAND" in
       echo -e "${RED}All stacks stopped.${NC}"
     fi
     ;;
+  remove)
+    if [[ -n "$OPTION" ]]; then
+      remove_stack "$SERVICES_DIR/$OPTION"
+    else
+      for dir in $(find_compose_dirs); do
+        remove_stack "$dir"
+      done
+      echo -e "${RED}All stacks removed.${NC}"
+    fi
+    ;;
   start)
     if [[ -n "$OPTION" ]]; then
-      start_stack "$OPTION"
+      start_stack "$SERVICES_DIR/$OPTION"
     else
       echo -e "${RED}Please specify a service directory to start.${NC}"
     fi

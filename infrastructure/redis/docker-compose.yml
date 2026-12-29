@@ -1,0 +1,33 @@
+services:
+  valkey:
+    image: docker.io/valkey/valkey:9.2.2
+    container_name: valkey
+    restart: unless-stopped
+    user: 1000:1000
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - redis
+    volumes:
+      - redisdata:/data
+    secrets:
+      - valkey_acl
+    command:
+      - valkey-server
+      - --aclfile
+      - /run/secrets/valkey_acl
+
+volumes:
+  redisdata:
+
+secrets:
+  valkey_acl:
+    file: ${REDIS_SECRET_FILE}
+
+networks:
+  redis:
+    name: redis
+    driver: bridge
+    internal: true
