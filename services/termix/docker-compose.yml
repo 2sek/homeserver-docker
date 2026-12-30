@@ -1,6 +1,6 @@
 services:
   termix:
-    image: ghcr.io/lukegus/termix:release-1.11.0
+    image: ghcr.io/termix-ssh/termix:26.12.2
     container_name: termix
     restart: unless-stopped
     user: 1000:1000
@@ -15,7 +15,7 @@ services:
       traefik.http.routers.termix.tls: true
       homepage.group: Monitoring & Management
       homepage.name: Termix
-      homepage.icon: termix.svg
+      homepage.icon: sh-termix.svg
       homepage.href: https://${TERMIX_URL}
       homepage.description: All-in-one server management platform
       homepage.showStats: false
