@@ -1,6 +1,6 @@
 services:
   adminer:
-    image: adminer:6.3.2
+    image: adminer:6.3.4
     container_name: adminer
     restart: unless-stopped
     user: 1000:1000
